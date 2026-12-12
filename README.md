@@ -18,7 +18,7 @@ Use the link above, or download the repo and open index.html in a browser. Nothi
 
 It's plain HTML, CSS and JavaScript. Every slider and priority box has an input listener that recalculates the score and redraws the chart.
 
-The scoring is the same as the Python version. Speed and torque get multiplied by their priority, cost gets multiplied by its priority and subtracted, and there's a one-point penalty if torque is under 5. That raw total becomes a score out of 100, where 0 is the worst design possible with your priorities and 100 is the best. Design focus uses the same rule as the Python version too, so both give the same results for the same inputs.
+The scoring is the same as the Python version. Speed and torque get multiplied by their priority, cost gets multiplied by its priority and subtracted, and there's a one-point penalty if torque is under 5. That raw total becomes a score out of 100, where 0 is the worst design possible with your priorities and 100 is the best. Design focus uses the same rule as the Python version too: it's whichever of speed, torque and cheapness (11 minus the cost rating) adds the most once your priorities are applied, or balanced if the top two are within 5%. Both versions give the same results for the same inputs.
 
 The chart shows how much speed, torque, cost and the penalty each add to or take away from the total. That way you can see why a design scored the way it did, not just the number.
 

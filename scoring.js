@@ -26,15 +26,29 @@ function scoreRange(weights) {
     return { best, worst };
 }
 
-function findFocus(speed, torque, cost) {
-    // python rule
-    if (speed > torque && speed > cost)
-        return "Performance-focused (speed-driven)";
-    if (torque > speed && torque > cost)
-        return "Power-focused (torque-driven)";
-    if (cost < speed && cost < torque)
-        return "Cost-efficient";
-    return "Balanced properties";
+// close enough to tie
+const TIE_SHARE = 0.05;
+
+const FOCUS_LABELS = {
+    speed: "Performance-focused (speed-driven)",
+    torque: "Power-focused (torque-driven)",
+    cost: "Cost-efficient"
+};
+
+function findFocus(speed, torque, cost, weights) {
+    // what each adds
+    const parts = {
+        speed: speed * weights.speed,
+        torque: torque * weights.torque,
+        // cheapness, 1-10
+        cost: (LOW + HIGH - cost) * weights.cost
+    };
+    const ranked = Object.keys(parts).sort((a, b) => parts[b] - parts[a]);
+    const top = parts[ranked[0]];
+    const second = parts[ranked[1]];
+    if (top - second <= TIE_SHARE * top)
+        return "Balanced properties";
+    return FOCUS_LABELS[ranked[0]];
 }
 
 function evaluateDesign(speed, torque, cost, weights) {
@@ -62,7 +76,7 @@ function evaluateDesign(speed, torque, cost, weights) {
     else
         evaluation = "Not optimal trade-off.";
 
-    return { parts, raw, score, passes, evaluation, focus: findFocus(speed, torque, cost) };
+    return { parts, raw, score, passes, evaluation, focus: findFocus(speed, torque, cost, weights) };
 }
 
 function rankDesigns(designs) {

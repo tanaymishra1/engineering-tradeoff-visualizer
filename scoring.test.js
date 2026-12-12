@@ -46,10 +46,16 @@ test("cutoffs", () => {
 });
 
 test("focus", () => {
-    assert.strictEqual(findFocus(10, 9, 5), "Performance-focused (speed-driven)");
-    assert.strictEqual(findFocus(5, 8, 3), "Power-focused (torque-driven)");
-    assert.strictEqual(findFocus(6, 6, 2), "Cost-efficient");
-    assert.strictEqual(findFocus(5, 5, 5), "Balanced properties");
+    assert.strictEqual(findFocus(10, 9, 5, EQUAL), "Performance-focused (speed-driven)");
+    assert.strictEqual(findFocus(5, 9, 6, EQUAL), "Power-focused (torque-driven)");
+    assert.strictEqual(findFocus(6, 6, 2, EQUAL), "Cost-efficient");
+    assert.strictEqual(findFocus(5, 5, 6, EQUAL), "Balanced properties");
+    // old rule bug
+    assert.strictEqual(findFocus(10, 10, 8, EQUAL), "Balanced properties");
+    const torqueHeavy = { speed: 0.2, torque: 0.6, cost: 0.2 };
+    assert.strictEqual(findFocus(8, 6, 5, torqueHeavy), "Power-focused (torque-driven)");
+    // weights passed through
+    assert.strictEqual(evaluateDesign(8, 6, 5, torqueHeavy).focus, "Power-focused (torque-driven)");
 });
 
 test("failing ranks last", () => {
