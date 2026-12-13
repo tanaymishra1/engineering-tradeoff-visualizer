@@ -17,6 +17,16 @@ const ctx = canvas.getContext("2d");
 const designList = document.getElementById("designList");
 let savedDesigns = [];
 let lastResult = null;
+let lastInputs = null;
+
+const constraintProp = document.getElementById("constraintProp");
+const constraintOp = document.getElementById("constraintOp");
+const constraintLimit = document.getElementById("constraintLimit");
+const constraintStatus = document.getElementById("constraintStatus");
+const constraintList = document.getElementById("constraintList");
+const brokenLine = document.getElementById("brokenLine");
+const brokenOut = document.getElementById("broken");
+let constraints = [];
 
 function updateValues() {
     document.getElementById("speedVal").textContent = speed.value;
@@ -58,6 +68,8 @@ function calculate() {
     const weights = getWeights();
     if (!weights) {
         lastResult = null;
+        lastInputs = null;
+        brokenLine.hidden = true;
         drawChart(null);
         scoreOut.textContent = "—";
         evalOut.textContent = "Fix priority inputs to evaluate";
@@ -65,11 +77,18 @@ function calculate() {
         return;
     }
 
-    const result = evaluateDesign(
-        Number(speed.value),
-        Number(torque.value),
-        Number(cost.value),
+    lastInputs = {
+        speed: Number(speed.value),
+        torque: Number(torque.value),
+        cost: Number(cost.value),
         weights
+    };
+    const result = evaluateDesign(
+        lastInputs.speed,
+        lastInputs.torque,
+        lastInputs.cost,
+        weights,
+        constraints
     );
     lastResult = result;
 
@@ -84,6 +103,8 @@ function calculate() {
     scoreOut.textContent = result.score.toFixed(1);
     evalOut.textContent = result.evaluation;
     focusOut.textContent = result.focus;
+    brokenLine.hidden = result.broken.length === 0;
+    brokenOut.textContent = result.broken.join(", ");
 }
 
 function resizeCanvas() {
@@ -147,12 +168,77 @@ document.getElementById("saveBtn").addEventListener("click", () => {
     const name =
         document.getElementById("designName").value.trim() || "Unnamed Design";
 
-    savedDesigns.push({ name, score: lastResult.score, passes: lastResult.passes });
+    // keep inputs
+    savedDesigns.push({ name, ...lastInputs, ...lastResult });
 
     savedDesigns = rankDesigns(savedDesigns);
 
     renderSaved();
 });
+
+function recheckSaved() {
+    // same weights, new rules
+    savedDesigns = rankDesigns(savedDesigns.map((d) => ({
+        name: d.name,
+        speed: d.speed,
+        torque: d.torque,
+        cost: d.cost,
+        weights: d.weights,
+        ...evaluateDesign(d.speed, d.torque, d.cost, d.weights, constraints)
+    })));
+    renderSaved();
+}
+
+function constraintsChanged() {
+    renderConstraints();
+    calculate();
+    recheckSaved();
+}
+
+document.getElementById("addConstraintBtn").addEventListener("click", () => {
+    const limit = Number(constraintLimit.value);
+
+    if (constraintLimit.value.trim() === "" || !Number.isFinite(limit) || limit < 1 || limit > 10) {
+        constraintStatus.textContent = "Limit must be a number from 1 to 10";
+        constraintStatus.style.color = "red";
+        return;
+    }
+
+    const constraint = { prop: constraintProp.value, operator: constraintOp.value, limit };
+    if (constraints.some((c) => label(c) === label(constraint))) {
+        constraintStatus.textContent = `${label(constraint)} is already added`;
+        constraintStatus.style.color = "red";
+        return;
+    }
+
+    constraints.push(constraint);
+    constraintStatus.textContent = `Added: ${label(constraint)}`;
+    constraintStatus.style.color = "green";
+    constraintsChanged();
+});
+
+function renderConstraints() {
+    constraintList.innerHTML = "";
+    constraints.forEach((c, i) => {
+        const row = document.createElement("div");
+        row.className = "constraint-item";
+
+        const text = document.createElement("span");
+        text.textContent = label(c);
+
+        const remove = document.createElement("button");
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+            constraints.splice(i, 1);
+            constraintStatus.textContent = `Removed: ${label(c)}`;
+            constraintStatus.style.color = "#555";
+            constraintsChanged();
+        });
+
+        row.append(text, remove);
+        constraintList.appendChild(row);
+    });
+}
 
 function renderSaved() {
     designList.innerHTML = "";
@@ -164,7 +250,11 @@ function renderSaved() {
         const title = document.createElement("strong");
         title.textContent = `${i + 1}. ${d.name}`;
 
-        const note = d.passes ? "" : " (fails torque rule)";
+        let note = "";
+        if (d.torque < MIN_TORQUE)
+            note += " (fails torque rule)";
+        if (d.broken.length > 0)
+            note += ` (breaks ${d.broken.join(", ")})`;
         div.append(
             title,
             document.createElement("br"),

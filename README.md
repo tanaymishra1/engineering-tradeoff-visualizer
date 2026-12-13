@@ -1,6 +1,6 @@
 # Engineering Trade-Off Visualizer
 
-A web version of my [trade-off simulator](https://github.com/tanaymishra1/engineering-tradeoff-simulator). Move the sliders for speed, torque and cost, split 100 points between them, and the score and chart update right away. Saved designs get ranked by score, and any design that fails the torque rule goes below every design that passes.
+A web version of my [trade-off simulator](https://github.com/tanaymishra1/engineering-tradeoff-simulator). Move the sliders for speed, torque and cost, split 100 points between them, and the score and chart update right away. Saved designs get ranked by score, and any design that fails the torque rule or one of your constraints goes below every design that passes.
 
 Try it: https://tanaymishra1.github.io/engineering-tradeoff-visualizer/
 
@@ -20,11 +20,13 @@ It's plain HTML, CSS and JavaScript. Every slider and priority box has an input 
 
 The scoring is the same as the Python version. Speed and torque get multiplied by their priority, cost gets multiplied by its priority and subtracted, and there's a one-point penalty if torque is under 5. That raw total becomes a score out of 100, where 0 is the worst design possible with your priorities and 100 is the best. Design focus uses the same rule as the Python version too: it's whichever of speed, torque and cheapness (11 minus the cost rating) adds the most once your priorities are applied, or balanced if the top two are within 5%. Both versions give the same results for the same inputs.
 
+You can also add your own constraints, like cost <= 6. They work the same way as in the Python version: a design that breaks one keeps its score, gets marked "Fails your constraints" with the rule it broke, and ranks below every design that passes. When you add or remove a constraint, the saved designs get checked again with the new rules.
+
 The chart shows how much speed, torque, cost and the penalty each add to or take away from the total. That way you can see why a design scored the way it did, not just the number.
 
 The priorities can be decimals, like 33.4, 33.3 and 33.3. The total just has to be within 0.01 of 100. The chart also resizes to fit a phone screen.
 
-Saved designs reset when you reload the page.
+Saved designs and constraints reset when you reload the page.
 
 ## Tests
 

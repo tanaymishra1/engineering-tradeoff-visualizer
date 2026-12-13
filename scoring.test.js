@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 
-const { scoreRange, findFocus, evaluateDesign, rankDesigns } = require("./scoring.js");
+const { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns } = require("./scoring.js");
 
 // same as python
 const EQUAL = { speed: 1 / 3, torque: 1 / 3, cost: 1 / 3 };
@@ -64,4 +64,46 @@ test("failing ranks last", () => {
     const passes = { name: "B", ...evaluateDesign(5, 9, 7, WEIGHTS) };
     near(fails.score, 66);
     assert.deepStrictEqual(rankDesigns([fails, passes]).map((d) => d.name), ["B", "fails"]);
+});
+
+test("meets and label", () => {
+    assert.ok(meets(6, "<=", 6));
+    assert.ok(!meets(7, "<=", 6));
+    assert.ok(meets(5, ">=", 5));
+    assert.ok(!meets(4, ">=", 4.5));
+    assert.strictEqual(label({ prop: "cost", operator: "<=", limit: 6 }), "cost <= 6");
+    assert.strictEqual(label({ prop: "speed", operator: ">=", limit: 6.5 }), "speed >= 6.5");
+});
+
+test("constraints", () => {
+    const rules = [
+        { prop: "cost", operator: "<=", limit: 6 },
+        { prop: "speed", operator: ">=", limit: 6 }
+    ];
+    const broke = evaluateDesign(5, 9, 7, WEIGHTS, rules);
+    // score unchanged
+    near(broke.score, 64);
+    assert.strictEqual(broke.passes, false);
+    assert.deepStrictEqual(broke.broken, ["cost <= 6", "speed >= 6"]);
+    assert.strictEqual(broke.evaluation, "Fails your constraints.");
+
+    const ok = evaluateDesign(8, 6, 3, WEIGHTS, rules);
+    assert.strictEqual(ok.passes, true);
+    assert.deepStrictEqual(ok.broken, []);
+
+    // torque message first
+    const both = evaluateDesign(8, 4, 9, WEIGHTS, rules);
+    assert.strictEqual(both.evaluation, "Fails minimum torque constraint.");
+    assert.deepStrictEqual(both.broken, ["cost <= 6"]);
+
+    // none by default
+    assert.deepStrictEqual(evaluateDesign(5, 9, 7, WEIGHTS).broken, []);
+});
+
+test("broken rule ranks last", () => {
+    const rules = [{ prop: "cost", operator: "<=", limit: 6 }];
+    const pricey = { name: "pricey", ...evaluateDesign(10, 10, 7, WEIGHTS, rules) };
+    const cheap = { name: "cheap", ...evaluateDesign(5, 6, 5, WEIGHTS, rules) };
+    assert.ok(pricey.score > cheap.score);
+    assert.deepStrictEqual(rankDesigns([pricey, cheap]).map((d) => d.name), ["cheap", "pricey"]);
 });

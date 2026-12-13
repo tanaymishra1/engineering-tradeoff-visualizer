@@ -78,6 +78,32 @@
 </section>
 
 <section class="card center">
+    <h2>Constraints (Optional)</h2>
+
+    <p class="hint">
+        Rules every design must meet, like cost &lt;= 6.
+        A design that breaks one keeps its score but ranks below every design that passes.
+    </p>
+
+    <div class="constraint-row">
+        <select id="constraintProp" aria-label="Property">
+            <option value="speed">Speed</option>
+            <option value="torque">Torque</option>
+            <option value="cost">Cost</option>
+        </select>
+        <select id="constraintOp" aria-label="Operator">
+            <option value="&gt;=">&gt;=</option>
+            <option value="&lt;=">&lt;=</option>
+        </select>
+        <input type="number" id="constraintLimit" aria-label="Limit" min="1" max="10" step="any" value="5">
+        <button id="addConstraintBtn">Add</button>
+    </div>
+
+    <p id="constraintStatus"></p>
+    <div id="constraintList"></div>
+</section>
+
+<section class="card center">
     <h2>Live Evaluation</h2>
 
     <canvas id="barChart" role="img" aria-label="Bar chart of how speed, torque, cost and the torque penalty add up to the raw total"></canvas>
@@ -86,6 +112,7 @@
         <p><strong>Score:</strong> <span id="score">0.0</span> / 100</p>
         <p><strong>Evaluation:</strong> <span id="evaluation"></span></p>
         <p><strong>Design Focus:</strong> <span id="focus"></span></p>
+        <p id="brokenLine" hidden><strong>Breaks:</strong> <span id="broken"></span></p>
     </div>
 
     <button id="saveBtn">Save Design</button>

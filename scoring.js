@@ -51,7 +51,18 @@ function findFocus(speed, torque, cost, weights) {
     return FOCUS_LABELS[ranked[0]];
 }
 
-function evaluateDesign(speed, torque, cost, weights) {
+// user rules
+function meets(value, operator, limit) {
+    if (operator === ">=")
+        return value >= limit;
+    return value <= limit;
+}
+
+function label(constraint) {
+    return `${constraint.prop} ${constraint.operator} ${constraint.limit}`;
+}
+
+function evaluateDesign(speed, torque, cost, weights, constraints = []) {
     const parts = {
         speed: speed * weights.speed,
         torque: torque * weights.torque,
@@ -64,11 +75,18 @@ function evaluateDesign(speed, torque, cost, weights) {
     // scale 0-100
     const range = scoreRange(weights);
     const score = (raw - range.worst) / (range.best - range.worst) * 100;
-    const passes = torque >= MIN_TORQUE;
+
+    const values = { speed, torque, cost };
+    const broken = constraints
+        .filter((c) => !meets(values[c.prop], c.operator, c.limit))
+        .map(label);
+    const passes = torque >= MIN_TORQUE && broken.length === 0;
 
     let evaluation;
-    if (!passes)
+    if (torque < MIN_TORQUE)
         evaluation = "Fails minimum torque constraint.";
+    else if (broken.length > 0)
+        evaluation = "Fails your constraints.";
     else if (score >= WELL_BALANCED)
         evaluation = "Well-balanced trade-off.";
     else if (score >= ACCEPTABLE)
@@ -76,7 +94,7 @@ function evaluateDesign(speed, torque, cost, weights) {
     else
         evaluation = "Not optimal trade-off.";
 
-    return { parts, raw, score, passes, evaluation, focus: findFocus(speed, torque, cost, weights) };
+    return { parts, raw, score, passes, broken, evaluation, focus: findFocus(speed, torque, cost, weights) };
 }
 
 function rankDesigns(designs) {
@@ -86,5 +104,5 @@ function rankDesigns(designs) {
 
 // node tests
 if (typeof module !== "undefined") {
-    module.exports = { scoreRange, findFocus, evaluateDesign, rankDesigns };
+    module.exports = { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns };
 }

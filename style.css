@@ -85,3 +85,32 @@ button:hover {
     margin-top: 10px;
     border-radius: 5px;
 }
+
+.constraint-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.constraint-row select,
+.constraint-row input {
+    padding: 6px;
+}
+
+.constraint-row input {
+    width: 70px;
+}
+
+.constraint-row button,
+.constraint-item button {
+    margin-top: 0;
+    padding: 6px 12px;
+}
+
+.constraint-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+}
