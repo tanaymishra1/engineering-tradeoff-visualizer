@@ -180,16 +180,8 @@ document.getElementById("saveBtn").addEventListener("click", () => {
 });
 
 function storeSaved() {
-    // inputs only
-    const data = savedDesigns.map((d) => ({
-        name: d.name,
-        speed: d.speed,
-        torque: d.torque,
-        cost: d.cost,
-        weights: d.weights
-    }));
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData(savedDesigns)));
         saveStatus.textContent = "";
         return true;
     } catch {
@@ -198,6 +190,59 @@ function storeSaved() {
         return false;
     }
 }
+
+function showSaveStatus(text, color) {
+    saveStatus.textContent = text;
+    saveStatus.style.color = color;
+}
+
+function addDesigns(designs) {
+    savedDesigns = rankDesigns(savedDesigns.concat(designs.map((d) => ({
+        ...d,
+        ...evaluateDesign(d.speed, d.torque, d.cost, d.weights, constraints)
+    }))));
+    renderSaved();
+}
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+    if (savedDesigns.length === 0) {
+        showSaveStatus("No saved designs to export", "red");
+        return;
+    }
+    const text = JSON.stringify(savedData(savedDesigns), null, 2);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    link.download = "tradeoff-designs.json";
+    link.click();
+    URL.revokeObjectURL(link.href);
+    showSaveStatus(`Exported ${savedDesigns.length} design(s)`, "green");
+});
+
+const importFile = document.getElementById("importFile");
+document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+
+importFile.addEventListener("change", async () => {
+    const file = importFile.files[0];
+    importFile.value = "";
+    if (!file)
+        return;
+
+    // size limit
+    if (file.size > 1000000) {
+        showSaveStatus("That file is too big to be a designs file", "red");
+        return;
+    }
+
+    const designs = parseSaved(await file.text());
+    if (designs.length === 0) {
+        showSaveStatus("No valid designs found in that file", "red");
+        return;
+    }
+
+    addDesigns(designs);
+    if (storeSaved())
+        showSaveStatus(`Imported ${designs.length} design(s)`, "green");
+});
 
 function loadSaved() {
     let text = null;
@@ -208,12 +253,7 @@ function loadSaved() {
     }
     if (!text)
         return;
-    savedDesigns = parseSaved(text).map((d) => ({
-        ...d,
-        ...evaluateDesign(d.speed, d.torque, d.cost, d.weights, constraints)
-    }));
-    savedDesigns = rankDesigns(savedDesigns);
-    renderSaved();
+    addDesigns(parseSaved(text));
 }
 
 document.getElementById("clearBtn").addEventListener("click", () => {

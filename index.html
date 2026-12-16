@@ -122,7 +122,12 @@
     <h2>Saved Designs (Ranked)</h2>
     <div id="designList"></div>
     <p id="saveStatus"></p>
-    <button id="clearBtn">Clear Saved Designs</button>
+    <div class="button-row">
+        <button id="exportBtn">Export JSON</button>
+        <button id="importBtn">Import JSON</button>
+        <button id="clearBtn">Clear Saved Designs</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
 </section>
 
 </main>

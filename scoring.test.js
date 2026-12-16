@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 
-const { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns, parseSaved } = require("./scoring.js");
+const { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns, parseSaved, savedData } = require("./scoring.js");
 
 // same as python
 const EQUAL = { speed: 1 / 3, torque: 1 / 3, cost: 1 / 3 };
@@ -124,4 +124,16 @@ test("parseSaved", () => {
     assert.deepStrictEqual(parseSaved("not json"), []);
     assert.deepStrictEqual(parseSaved("{}"), []);
     assert.deepStrictEqual(parseSaved("null"), []);
+});
+
+test("export round trip", () => {
+    const w = { speed: 0.5, torque: 0.3, cost: 0.2 };
+    const designs = [
+        { name: "A", speed: 8, torque: 6, cost: 3, weights: w, ...evaluateDesign(8, 6, 3, w) },
+        { name: "B", speed: 5, torque: 9, cost: 7, weights: w, ...evaluateDesign(5, 9, 7, w) }
+    ];
+    const data = savedData(designs);
+    // no scores
+    assert.ok(!("score" in data[0]));
+    assert.deepStrictEqual(parseSaved(JSON.stringify(data, null, 2)), data);
 });

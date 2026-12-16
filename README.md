@@ -26,7 +26,7 @@ The chart shows how much speed, torque, cost and the penalty each add to or take
 
 The priorities can be decimals, like 33.4, 33.3 and 33.3. The total just has to be within 0.01 of 100. The chart also resizes to fit a phone screen.
 
-Saved designs stay in your browser after you reload the page, and the Clear Saved Designs button removes them. Constraints reset on reload.
+Saved designs stay in your browser after you reload the page, and the Clear Saved Designs button removes them. Constraints reset on reload. You can also export your saved designs to a JSON file and import that file later, or on another computer. Importing adds the designs to your current list, and any design with missing or out-of-range values is skipped.
 
 ## Tests
 

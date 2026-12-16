@@ -114,3 +114,10 @@ button:hover {
     justify-content: center;
     margin-top: 8px;
 }
+
+.button-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}

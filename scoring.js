@@ -132,7 +132,18 @@ function parseSaved(text) {
     }));
 }
 
+function savedData(designs) {
+    // inputs only
+    return designs.map((d) => ({
+        name: d.name,
+        speed: d.speed,
+        torque: d.torque,
+        cost: d.cost,
+        weights: { speed: d.weights.speed, torque: d.weights.torque, cost: d.weights.cost }
+    }));
+}
+
 // node tests
 if (typeof module !== "undefined") {
-    module.exports = { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns, parseSaved };
+    module.exports = { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns, parseSaved, savedData };
 }
