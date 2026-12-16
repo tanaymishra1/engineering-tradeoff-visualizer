@@ -102,7 +102,37 @@ function rankDesigns(designs) {
     return [...designs].sort((a, b) => (b.passes - a.passes) || (b.score - a.score));
 }
 
+// stored designs
+function parseSaved(text) {
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        return [];
+    }
+    if (!Array.isArray(data))
+        return [];
+
+    const inRange = (x) => Number.isFinite(x) && x >= 1 && x <= 10;
+    return data.filter((d) => {
+        if (!d || typeof d.name !== "string" || !d.weights)
+            return false;
+        if (![d.speed, d.torque, d.cost].every(inRange))
+            return false;
+        const w = [d.weights.speed, d.weights.torque, d.weights.cost];
+        if (!w.every((x) => Number.isFinite(x) && x >= 0))
+            return false;
+        return Math.abs(w[0] + w[1] + w[2] - 1) < 0.001;
+    }).map((d) => ({
+        name: d.name,
+        speed: d.speed,
+        torque: d.torque,
+        cost: d.cost,
+        weights: { speed: d.weights.speed, torque: d.weights.torque, cost: d.weights.cost }
+    }));
+}
+
 // node tests
 if (typeof module !== "undefined") {
-    module.exports = { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns };
+    module.exports = { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns, parseSaved };
 }

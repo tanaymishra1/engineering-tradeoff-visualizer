@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 
-const { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns } = require("./scoring.js");
+const { scoreRange, findFocus, meets, label, evaluateDesign, rankDesigns, parseSaved } = require("./scoring.js");
 
 // same as python
 const EQUAL = { speed: 1 / 3, torque: 1 / 3, cost: 1 / 3 };
@@ -106,4 +106,22 @@ test("broken rule ranks last", () => {
     const cheap = { name: "cheap", ...evaluateDesign(5, 6, 5, WEIGHTS, rules) };
     assert.ok(pricey.score > cheap.score);
     assert.deepStrictEqual(rankDesigns([pricey, cheap]).map((d) => d.name), ["cheap", "pricey"]);
+});
+
+test("parseSaved", () => {
+    const w = { speed: 0.5, torque: 0.3, cost: 0.2 };
+    const good = { name: "A", speed: 8, torque: 6, cost: 3, weights: w };
+    const text = JSON.stringify([
+        good,
+        { name: "low", speed: 0, torque: 6, cost: 3, weights: w },
+        { name: "bad weights", speed: 8, torque: 6, cost: 3, weights: { speed: 1, torque: 1, cost: 1 } },
+        { speed: 8, torque: 6, cost: 3, weights: w },
+        null
+    ]);
+    assert.deepStrictEqual(parseSaved(text), [good]);
+
+    // broken data
+    assert.deepStrictEqual(parseSaved("not json"), []);
+    assert.deepStrictEqual(parseSaved("{}"), []);
+    assert.deepStrictEqual(parseSaved("null"), []);
 });

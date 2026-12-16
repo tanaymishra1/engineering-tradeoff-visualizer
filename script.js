@@ -15,6 +15,8 @@ const canvas = document.getElementById("barChart");
 const ctx = canvas.getContext("2d");
 
 const designList = document.getElementById("designList");
+const saveStatus = document.getElementById("saveStatus");
+const STORAGE_KEY = "tradeoffDesigns";
 let savedDesigns = [];
 let lastResult = null;
 let lastInputs = null;
@@ -174,6 +176,53 @@ document.getElementById("saveBtn").addEventListener("click", () => {
     savedDesigns = rankDesigns(savedDesigns);
 
     renderSaved();
+    storeSaved();
+});
+
+function storeSaved() {
+    // inputs only
+    const data = savedDesigns.map((d) => ({
+        name: d.name,
+        speed: d.speed,
+        torque: d.torque,
+        cost: d.cost,
+        weights: d.weights
+    }));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        saveStatus.textContent = "";
+        return true;
+    } catch {
+        saveStatus.textContent = "This browser blocked saving, so designs will reset on reload";
+        saveStatus.style.color = "red";
+        return false;
+    }
+}
+
+function loadSaved() {
+    let text = null;
+    try {
+        text = localStorage.getItem(STORAGE_KEY);
+    } catch {
+        return;
+    }
+    if (!text)
+        return;
+    savedDesigns = parseSaved(text).map((d) => ({
+        ...d,
+        ...evaluateDesign(d.speed, d.torque, d.cost, d.weights, constraints)
+    }));
+    savedDesigns = rankDesigns(savedDesigns);
+    renderSaved();
+}
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+    savedDesigns = [];
+    renderSaved();
+    if (storeSaved()) {
+        saveStatus.textContent = "Saved designs cleared";
+        saveStatus.style.color = "#555";
+    }
 });
 
 function recheckSaved() {
@@ -279,3 +328,4 @@ window.addEventListener("resize", () => {
 resizeCanvas();
 updateValues();
 calculate();
+loadSaved();
