@@ -4,7 +4,7 @@ A web version of my [trade-off simulator](https://github.com/tanaymishra1/engine
 
 Try it: https://tanaymishra1.github.io/engineering-tradeoff-visualizer/
 
-![Screenshot](docs/screenshot.png)
+![Demo: saving two drivetrain designs, then adding a cost <= 6 rule that moves the faster one to 2nd](docs/demo.gif)
 
 ## Why I made it
 
