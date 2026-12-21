@@ -108,6 +108,33 @@ test("broken rule ranks last", () => {
     assert.deepStrictEqual(rankDesigns([pricey, cheap]).map((d) => d.name), ["cheap", "pricey"]);
 });
 
+test("rejects bad inputs", () => {
+    const rule = { prop: "cost", operator: "<=", limit: 6 };
+    // edges are fine
+    assert.doesNotThrow(() => evaluateDesign(1, 10, 1, WEIGHTS, [rule]));
+    for (const bad of [0, 11, NaN, Infinity, "5", undefined]) {
+        assert.throws(() => evaluateDesign(bad, 5, 5, WEIGHTS), RangeError);
+        assert.throws(() => evaluateDesign(5, 5, bad, WEIGHTS), RangeError);
+    }
+    const badWeights = [
+        undefined,
+        { speed: 0.5, torque: 0.3, cost: 0.1 },
+        { speed: 1.2, torque: -0.2, cost: 0 },
+        { speed: "0.5", torque: 0.3, cost: 0.2 }
+    ];
+    for (const w of badWeights)
+        assert.throws(() => evaluateDesign(5, 5, 5, w), RangeError);
+    const badRules = [
+        [{ prop: "price", operator: "<=", limit: 6 }],
+        [{ prop: "cost", operator: "<", limit: 6 }],
+        [{ prop: "cost", operator: "<=", limit: 11 }],
+        [null],
+        rule
+    ];
+    for (const r of badRules)
+        assert.throws(() => evaluateDesign(5, 5, 5, WEIGHTS, r), RangeError);
+});
+
 test("parseSaved", () => {
     const w = { speed: 0.5, torque: 0.3, cost: 0.2 };
     const good = { name: "A", speed: 8, torque: 6, cost: 3, weights: w };

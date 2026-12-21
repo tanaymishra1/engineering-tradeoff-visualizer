@@ -30,7 +30,7 @@ Saved designs stay in your browser after you reload the page, and the Clear Save
 
 ## Tests
 
-The scoring math is in scoring.js, separate from the page code, so it can be tested without a browser. The tests use the same cases and numbers as the Python version's tests, so if the two ever stop matching, one of them fails.
+The scoring math is in scoring.js, separate from the page code, so it can be tested without a browser. The tests use the same cases and numbers as the Python version's tests, so if the two ever stop matching, one of them fails. The scoring function also checks its own inputs: ratings outside 1 to 10, weights that don't add up to 1, or a badly formed constraint throw an error instead of giving a wrong score, and the tests check that too.
 
 ```
 node --test

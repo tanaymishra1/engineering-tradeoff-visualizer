@@ -62,7 +62,32 @@ function label(constraint) {
     return `${constraint.prop} ${constraint.operator} ${constraint.limit}`;
 }
 
+// input checks
+function inputProblem(speed, torque, cost, weights, constraints) {
+    const inRange = (x) => Number.isFinite(x) && x >= 1 && x <= 10;
+    if (![speed, torque, cost].every(inRange))
+        return "speed, torque and cost must be numbers from 1 to 10";
+    if (!weights || typeof weights !== "object")
+        return "weights are missing";
+    const w = [weights.speed, weights.torque, weights.cost];
+    if (!w.every((x) => Number.isFinite(x) && x >= 0))
+        return "weights must be numbers of 0 or more";
+    if (Math.abs(w[0] + w[1] + w[2] - 1) >= 0.001)
+        return "weights must add up to 1";
+    if (!Array.isArray(constraints))
+        return "constraints must be a list";
+    const ok = (c) => c && ["speed", "torque", "cost"].includes(c.prop) &&
+        [">=", "<="].includes(c.operator) && inRange(c.limit);
+    if (!constraints.every(ok))
+        return "each constraint needs speed, torque or cost, >= or <=, and a limit from 1 to 10";
+    return null;
+}
+
 function evaluateDesign(speed, torque, cost, weights, constraints = []) {
+    const problem = inputProblem(speed, torque, cost, weights, constraints);
+    if (problem)
+        throw new RangeError(problem);
+
     const parts = {
         speed: speed * weights.speed,
         torque: torque * weights.torque,
@@ -113,17 +138,9 @@ function parseSaved(text) {
     if (!Array.isArray(data))
         return [];
 
-    const inRange = (x) => Number.isFinite(x) && x >= 1 && x <= 10;
-    return data.filter((d) => {
-        if (!d || typeof d.name !== "string" || !d.weights)
-            return false;
-        if (![d.speed, d.torque, d.cost].every(inRange))
-            return false;
-        const w = [d.weights.speed, d.weights.torque, d.weights.cost];
-        if (!w.every((x) => Number.isFinite(x) && x >= 0))
-            return false;
-        return Math.abs(w[0] + w[1] + w[2] - 1) < 0.001;
-    }).map((d) => ({
+    return data.filter((d) => d && typeof d.name === "string" &&
+        inputProblem(d.speed, d.torque, d.cost, d.weights, []) === null
+    ).map((d) => ({
         name: d.name,
         speed: d.speed,
         torque: d.torque,
