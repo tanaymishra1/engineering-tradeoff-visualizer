@@ -38,6 +38,10 @@ node --test
 
 GitHub runs them on every push.
 
+## Limitations
+
+The same limits as the Python version apply here. The 1 to 10 ratings are judgment calls, not measurements, and the score can only be as good as the ratings. The cutoffs for well-balanced and acceptable and the torque rule are numbers I picked, not values from an engineering standard, and I haven't checked the rankings against decisions real engineers made.
+
 ## What I learned
 
 This was my first time using DOM events, and my first time taking logic I wrote in Python and rebuilding it in JavaScript.
